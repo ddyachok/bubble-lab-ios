@@ -1,0 +1,21 @@
+//
+//  FakeDeviceConditionsService.swift
+//  BubbleLabTests
+//
+//  Created by Danylo Dyachok on 26.11.2026.
+//
+
+@testable import BubbleLab
+
+final class FakeDeviceConditionsService: DeviceConditionsServiceProtocol {
+    let stream: AsyncStream<DeviceConditions>
+    let continuation: AsyncStream<DeviceConditions>.Continuation
+
+    init() {
+        (stream, continuation) = AsyncStream.makeStream(of: DeviceConditions.self)
+    }
+
+    nonisolated func conditions() -> AsyncStream<DeviceConditions> {
+        stream
+    }
+}
