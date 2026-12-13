@@ -19,7 +19,7 @@ nonisolated protocol PortraitRepositoryProtocol: Sendable {
     /// A round mark with a short text.
     ///
     /// - Parameters:
-    ///   - text: The text in the middle of the mark, such as «ти».
+    ///   - text: The text in the middle of the mark, such as «you».
     ///   - pixelDiameter: Side of the square image in pixels, screen scale included.
     func mark(_ text: String, pixelDiameter: Int) async -> CGImage?
 }

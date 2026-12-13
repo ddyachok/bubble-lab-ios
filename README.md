@@ -2,102 +2,102 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/logo-dark.png">
-  <img src=".github/logo.png" width="160" height="160" alt="Іконка Bubble Lab: мильна бульбашка">
+  <img src=".github/logo.png" width="160" height="160" alt="Bubble Lab icon: a soap bubble">
 </picture>
 
 # Bubble Lab
 
-Особиста практика: один SwiftUI-екран з мильними бульбашками.<br>
-Metal-шейдери, перфоманс на 120 Hz, анімації, нативний звук і haptics, accessibility.
+Personal practice: one SwiftUI screen with soap bubbles.<br>
+Metal shaders, 120 Hz performance, animation, native sound and haptics, accessibility.
 
-**iOS 26.4+** · **Swift 6** · **SwiftUI + Metal** · **без сторонніх бібліотек**
+**iOS 26.4+** · **Swift 6** · **SwiftUI + Metal** · **no third-party libraries**
 
 </div>
 
-## Демо
+## Demo
 
-[![Демо: перші 25 секунд](Demo/bubbles-demo.gif)](Demo/bubbles-demo.mp4)
+[![Demo: the first 25 seconds](Demo/bubbles-demo.gif)](Demo/bubbles-demo.mp4)
 
-Це перші 25 секунд. Повне відео, 73 с: [Demo/bubbles-demo.mp4](Demo/bubbles-demo.mp4).
+These are the first 25 seconds. Full video, 73 s: [Demo/bubbles-demo.mp4](Demo/bubbles-demo.mp4).
 
-## Що тут практикується
+## What this practises
 
-- **Metal-шейдери в SwiftUI:** тонкоплівкова інтерференція через `.colorEffect`, фон через окремий шейдер.
-- **Перфоманс:** фіксований крок фізики, бюджет кадру на 120 Hz, quality tiers, виміри в Instruments.
-- **Анімації:** власна пружинна деформація бульбашок, спільні криві й переходи в `MotionTokens`.
-- **Нативний звук і haptics:** звук лопання синтезується в коді і грає через `AVAudioEngine`, вібрація через Core Haptics.
+- **Metal shaders in SwiftUI:** thin-film interference through `.colorEffect`, the background through a separate shader.
+- **Performance:** a fixed physics step, a 120 Hz frame budget, quality tiers, measurements in Instruments.
+- **Animation:** custom spring deformation of the bubbles, shared curves and transitions in `MotionTokens`.
+- **Native sound and haptics:** the pop sound is synthesized in code and played through `AVAudioEngine`, vibration through Core Haptics.
 
-## Як зібрати
+## How to build
 
 - Xcode 27.2, iOS 26.4+. Swift 6.
-- Відкрити `BubbleLab.xcodeproj` і запустити схему `BubbleLab`.
-- Simulator збирається без налаштувань. Для пристрою треба вибрати свою Team у Signing & Capabilities.
-- Тести: `⌘U` (Swift Testing, 127 тестів).
+- Open `BubbleLab.xcodeproj` and run the `BubbleLab` scheme.
+- The simulator builds with no setup. For a device, pick your own Team in Signing & Capabilities.
+- Tests: `⌘U` (Swift Testing, 127 tests).
 
-Run Script фаз, пакетів, плагінів, макросів пакетів і бінарних бібліотек у проєкті немає. Сторонніх бібліотек немає зовсім: SwiftUI, Metal, Core Motion, Core Haptics і AVFoundation покривають усе.
+The project has no Run Script phases, packages, plugins, package macros or binary libraries. There are no third-party libraries at all: SwiftUI, Metal, Core Motion, Core Haptics and AVFoundation cover everything.
 
-Debug-панель (кнопка зліва вгорі) вмикає HUD, віртуальний нахил, quality tiers, accessibility-режими і варіанти плівки.
+The debug panel (the button at the top left) turns on the HUD, virtual tilt, quality tiers, accessibility modes and film variants.
 
-## Фізика
+## Physics
 
-- Власна симуляція як value type, без SpriteKit. Фіксований крок 1/120 с з інтерполяцією, тому на 60 і 120 Hz рух однаковий, а з тим самим seed він детермінований.
-- Бульбашки тягнуться до центра (центр зсуває нахил) і мають drag відносно повітряного потоку без дивергенції.
-- Контакти розв'язуються по позиціях (3 проходи, зазор 2 pt), тому бульбашки не перекриваються.
-- Деформація: 2 числа на бульбашку (симетричний тензор розтягу) і точний розв'язок затухаючої пружини. Частота залежить від радіуса як R^-1.5, як у форм-коливань краплі.
-- Крок фізики для 36 бульбашок на iPhone 17: 39 µs.
+- A custom simulation as a value type, no SpriteKit. A fixed 1/120 s step with interpolation, so motion is the same at 60 and 120 Hz, and deterministic for the same seed.
+- Bubbles are pulled towards the centre (tilt moves the centre) and have drag against a divergence-free air flow.
+- Contacts are resolved on positions (3 passes, 2 pt gap), so bubbles never overlap.
+- Deformation: 2 numbers per bubble (a symmetric stretch tensor) and the exact solution of a damped spring. Frequency scales with radius as R^-1.5, like the shape oscillations of a drop.
+- Physics step for 36 bubbles on iPhone 17: 39 µs.
 
-## Шейдер плівки
+## Film shader
 
-- Один `.colorEffect` на весь шар. `Canvas` малює диски, а червоний канал кодує індекс бульбашки, тому кожен піксель коштує однаково, без циклу по бульбашках.
-- Колір рахується як тонкоплівкова інтерференція: таблиця (товщина × кут) будується при запуску з формули Airy і кривих CIE, а в shader це одне читання текстури.
-- Товщина плівки: сітка 12 × 12 на бульбашку, яку CPU оновлює 30 разів на секунду (стікання, завихрення, спрощено за Ishida et al. 2020), плюс дрібна октава в shader.
-- Зверху Fresnel, відбиття уявної студії і розрив плівки з райдужним краєм.
+- One `.colorEffect` for the whole layer. `Canvas` draws the discs and the red channel encodes the bubble index, so every pixel costs the same, with no loop over bubbles.
+- Colour is computed as thin-film interference: a table (thickness × angle) is built at launch from the Airy formula and the CIE curves, and in the shader it is a single texture read.
+- Film thickness: a 12 × 12 grid per bubble that the CPU updates 30 times a second (drainage, swirls, simplified from Ishida et al. 2020), plus a fine octave in the shader.
+- On top: Fresnel, reflections of an imaginary studio, and a film rupture with an iridescent edge.
 
-### Скільки коштує кадр
+### What a frame costs
 
-- **iPhone 17:** приблизно 2.3 ms GPU на кадр після burst при мінімальній частоті GPU (Metal System Trace, різниця з плівкою і без неї). Shader відтоді не змінювався, а от шари навколо нього змінились: портрети і плівка тепер в одному `drawingGroup`.
-- **iPhone SE (3rd gen):** пристрою в мене немає, тож як заміну беру симулятор SE (Mac з M4). Плівка не коштує жодного пропущеного кадру: HUD показує 60 fps із плівкою і без неї. Вартість кадру в мілісекундах для SE симулятор не дає, бо shader виконує GPU мака, тому такої цифри я не називаю.
+- **iPhone 17:** about 2.3 ms of GPU time per frame after the burst at the GPU's lowest clock (Metal System Trace, the difference with and without the film). The shader has not changed since, but the layers around it have: portraits and film now share one `drawingGroup`.
+- **iPhone SE (3rd gen):** I don't have the device, so the SE simulator (Mac with M4) stands in. The film costs no dropped frames: the HUD shows 60 fps with and without it. The simulator cannot give a per-frame cost in milliseconds for the SE, because the Mac's GPU runs the shader, so I don't quote one.
 
-### Симулятор iPhone SE
+### iPhone SE simulator
 
-Release, 23 бульбашки, quality tier `full`, значення з HUD debug-панелі під час автоматичного прогону.
+Release, 23 bubbles, quality tier `full`, values from the debug panel HUD during an automated run.
 
-| Момент | Кадри | Найгірший кадр | Довгі кадри |
+| Moment | Frame rate | Worst frame | Long frames |
 |---|---|---|---|
-| Спокійна сцена з нахилом, з плівкою і без | 60 fps | 16.7 ms | 0 |
-| Відкриття і burst | 59 fps | 38.2 ms | 3 |
-| Лопання бульбашок | 60 fps | 16.7 ms | 0 |
-| Остання бульбашка | 60 fps | 16.7–33.3 ms | 0–1 |
+| Calm scene with tilt, with and without film | 60 fps | 16.7 ms | 0 |
+| Opening and burst | 59 fps | 38.2 ms | 3 |
+| Popping bubbles | 60 fps | 16.7 ms | 0 |
+| The last bubble | 60 fps | 16.7–33.3 ms | 0–1 |
 
-### Виміри фінальної збірки на iPhone 17
+### Final build on iPhone 17
 
-iPhone 17, Release, Instruments Animation Hitches, ручні прогони. Apple вважає добрим hitch time ratio нижче 5 ms/s.
+iPhone 17, Release, Instruments Animation Hitches, manual runs. Apple considers a hitch time ratio under 5 ms/s good.
 
-| Сценарій | Hitch time ratio | Hangs |
+| Scenario | Hitch time ratio | Hangs |
 |---|---|---|
-| Запуск і burst | 2.0 ms/s | немає |
-| Нахил, 40 с | 0.2 ms/s | немає |
-| Лопання всіх бульбашок | 2.7 ms/s | немає |
-| Replay і панель | 3.2 ms/s | немає (найдовша пауза 186 ms) |
-| Low Power Mode, 60 Hz | 3.1 ms/s | немає |
+| Launch and burst | 2.0 ms/s | none |
+| Tilt, 40 s | 0.2 ms/s | none |
+| Popping all bubbles | 2.7 ms/s | none |
+| Replay and panel | 3.2 ms/s | none (longest pause 186 ms) |
+| Low Power Mode, 60 Hz | 3.1 ms/s | none |
 
-## Звук і haptics
+## Sound and haptics
 
-- Звук лопання не з файлу: `PopSoundSynthesizer` збирає його з трьох шарів (клік шумом через high-pass, тональне тіло, повітря через band-pass).
-- Висота залежить від розміру бульбашки, і кожен виклик трохи варіює тон, тому два однакові звуки поспіль не звучать.
-- Буфери готуються заздалегідь і грають через пул `AVAudioPlayerNode` на `AVAudioEngine`. Тактильний відгук: `CHHapticEngine`.
+- The pop sound does not come from a file: `PopSoundSynthesizer` builds it from three layers (a noise click through a high-pass, a tonal body, air through a band-pass).
+- Pitch follows bubble size, and every call varies the tone slightly, so two pops in a row never sound the same.
+- Buffers are prepared ahead and played through a pool of `AVAudioPlayerNode` on `AVAudioEngine`. Haptic feedback: `CHHapticEngine`.
 
-## Що спрощено
+## What is simplified
 
-- Немає заломлення портрета, піни і спільних стінок між бульбашками.
-- Контакти рахуються перебором пар: для 40 тіл це дешевше і простіше за spatial hash.
-- Лише один дотик одночасно.
-- Якщо кадри поспіль не встигають, застосунок на 10 с переходить на 60 Hz.
-- Після серії пізніх кадрів система може тримати зайвий кадр у буфері. У Low Power Mode це більшість кадрів: затримка 50 ms замість 33 ms. Це додаткова затримка, а не пропущені кадри.
-- На реальному пристрої продуктивність міряна лише на iPhone 17, SE перевірений на симуляторі.
+- No refraction of the portrait, no foam and no shared walls between bubbles.
+- Contacts are checked over all pairs: for 40 bodies this is cheaper and simpler than a spatial hash.
+- One touch at a time.
+- If several frames in a row are late, the app drops to 60 Hz for 10 s.
+- After a run of late frames the system can hold an extra frame in the buffer. In Low Power Mode this is most frames: 50 ms latency instead of 33 ms. That is added latency, not dropped frames.
+- On a real device, performance was measured only on iPhone 17; the SE was checked in the simulator.
 
-## Портрети
+## Portraits
 
-36 портретів вигаданих людей, згенеровані моделлю `gpt-image-2.5-flare-c` 26.11.2026. Схожість із реальними людьми перевіряв на око.
+36 portraits of made-up people, generated with the `gpt-image-2.5-flare-c` model on 26.11.2026. I checked for likeness to real people by eye.
 
-Документація коду: Product → Build Documentation (DocC).
+Code documentation: Product → Build Documentation (DocC).
